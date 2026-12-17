@@ -1,6 +1,6 @@
 {
   "redirects": [
-    { "source": "/cv", "destination": "/Zemen-Asmamaw-CV.pdf", "permanent": false }
+    { "source": "/cv", "destination": "/download", "permanent": false }
   ],
   "rewrites": [
     { "source": "/resume", "destination": "/Zemen_Asmamaw_Resume.pdf" },
