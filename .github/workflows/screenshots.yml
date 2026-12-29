@@ -1,0 +1,23 @@
+name: Update screenshots
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 06:00 Addis Ababa
+  push:
+    paths: [".github/workflows/screenshots.yml", "scripts/screenshots.py"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright pillow && playwright install --with-deps chromium
+      - run: python scripts/screenshots.py
+      - run: |
+          git config user.name "zementaye"
+          git config user.email "zemexasma@gmail.com"
+          git add Pictures/Work
+          git diff --cached --quiet || (git commit -m "Refresh screenshots" && git pull --rebase && git push)
