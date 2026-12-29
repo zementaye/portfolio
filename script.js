@@ -3,300 +3,34 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// Shared pointer position (viewport coordinates)
-const pointer = { x: -9999, y: -9999, active: false };
-window.addEventListener("pointermove", (e) => {
-  pointer.x = e.clientX;
-  pointer.y = e.clientY;
-  pointer.active = true;
-}, { passive: true });
-document.addEventListener("pointerleave", () => { pointer.active = false; });
-
 // ---------------------------------------------------------------------------
-// Bar, progress line, cursor glow
+// Bar and progress line. The page height is cached, so scrolling never forces
+// a layout; nothing on this page runs a loop while the visitor is idle.
 // ---------------------------------------------------------------------------
 const bar = document.getElementById("bar");
 const progress = document.getElementById("progress");
-let scrollDelta = 0;
-let lastScroll = window.scrollY;
+let maxScroll = 0;
+let ticking = false;
 
 function onScroll() {
   const y = window.scrollY;
-  scrollDelta += y - lastScroll;
-  lastScroll = y;
   if (bar) bar.classList.toggle("is-scrolled", y > 8);
-  if (progress) {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.transform = "scaleX(" + (max > 0 ? clamp(y / max, 0, 1) : 0) + ")";
-  }
-  stackCards();
+  if (progress) progress.style.transform = "scaleX(" + (maxScroll > 0 ? clamp(y / maxScroll, 0, 1) : 0) + ")";
 }
-let ticking = false;
-window.addEventListener("scroll", () => {
+function requestScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => { ticking = false; onScroll(); });
-}, { passive: true });
-
-const glow = null;
-if (glow && finePointer && !reduceMotion) {
-  glow.classList.add("is-on");
 }
+function measure() {
+  maxScroll = root.scrollHeight - window.innerHeight;
+  requestScroll();
+}
+window.addEventListener("scroll", requestScroll, { passive: true });
+window.addEventListener("resize", measure);
+if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
 
-// ---------------------------------------------------------------------------
-// Hero headline: every letter is its own span. Its weight swells (and it picks
-// up colour) near the pointer, and a slow wave runs through the line by itself.
-// ---------------------------------------------------------------------------
-const heroTitle = null; // plain headline: per-letter animation was costly
-const letters = [];
 const GLYPHS = "▮▯░▒▓#%&*+<>/=01";
-const W_MIN = 520;
-const W_MAX = 820;
-
-if (heroTitle) {
-  const text = heroTitle.textContent.trim();
-  heroTitle.setAttribute("aria-label", text);
-  heroTitle.textContent = "";
-  text.split(" ").forEach((word, wi, words) => {
-    const w = document.createElement("span");
-    w.className = "word";
-    w.setAttribute("aria-hidden", "true");
-    for (const ch of word) {
-      const el = document.createElement("span");
-      el.className = "ch";
-      el.textContent = ch;
-      w.appendChild(el);
-      letters.push({ el, ch, cx: 0, cy: 0, w: W_MIN });
-    }
-    heroTitle.appendChild(w);
-    if (wi < words.length - 1) heroTitle.appendChild(document.createTextNode(" "));
-  });
-}
-
-// Lock each letter's width to its widest weight, so the line never re-wraps
-// while the weights change.
-function lockWidths() {
-  const shown = letters.map((l) => l.el.textContent);
-  letters.forEach((l) => {
-    l.el.style.width = "";
-    l.el.textContent = l.ch; // measure the real character, not a flicker glyph
-    l.el.style.fontVariationSettings = '"wght" ' + W_MAX;
-  });
-  const widths = letters.map((l) => l.el.getBoundingClientRect().width);
-  letters.forEach((l, i) => {
-    l.el.style.width = widths[i] + "px";
-    l.el.textContent = shown[i];
-    l.el.style.fontVariationSettings = '"wght" ' + Math.round(l.w);
-  });
-}
-if (letters.length) {
-  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  ready.then(() => { lockWidths(); introStart = performance.now() + 250; });
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(lockWidths, 150);
-  });
-}
-
-let heroVisible = true;
-if (heroTitle && "IntersectionObserver" in window) {
-  new IntersectionObserver((entries) => { heroVisible = entries[0].isIntersecting; }, { threshold: 0 }).observe(heroTitle);
-}
-
-let introStart = performance.now() + 350;
-const INTRO_STEP = 34;   // ms between letters
-const INTRO_SCRAMBLE = 520; // ms each letter flickers before settling
-
-function animateLetters(now) {
-  if (!letters.length || !heroVisible) return;
-  const t = now / 1000;
-
-  // read all positions first, then write
-  const rects = letters.map((l) => l.el.getBoundingClientRect());
-  letters.forEach((l, i) => {
-    const r = rects[i];
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    const wave = 0.5 + 0.5 * Math.sin(t * 1.3 - i * 0.32);
-    let near = 0;
-    if (pointer.active && finePointer) {
-      near = clamp(1 - Math.hypot(pointer.x - cx, (pointer.y - cy) * 1.4) / 190, 0, 1);
-      near = near * near * (3 - 2 * near);
-    }
-    const target = W_MIN + 130 * wave + (W_MAX - W_MIN) * 0.55 * near;
-    l.w += (clamp(target, W_MIN, W_MAX) - l.w) * 0.2;
-
-    const hue = (215 + i * 6 + t * 24) % 360;
-    const heat = Math.max(near, wave * 0.35);
-    l.el.style.fontVariationSettings = '"wght" ' + Math.round(l.w);
-    l.el.style.color = "hsl(" + hue.toFixed(0) + " " + (25 + heat * 70).toFixed(0) + "% " + (93 - heat * 14).toFixed(0) + "%)";
-    l.el.style.textShadow = near > 0.05
-      ? "0 0 " + (near * 26).toFixed(0) + "px hsl(" + hue.toFixed(0) + " 100% 62% / " + (near * 0.85).toFixed(2) + ")"
-      : "none";
-
-    // intro: each letter flickers through glyphs, then settles
-    const age = now - introStart - i * INTRO_STEP;
-    if (age < 0) {
-      l.el.textContent = GLYPHS[(i * 7) % GLYPHS.length];
-      l.el.style.opacity = "0";
-    } else if (age < INTRO_SCRAMBLE) {
-      l.el.style.opacity = "1";
-      if (Math.floor(age / 55) !== l.lastTick) {
-        l.lastTick = Math.floor(age / 55);
-        l.el.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      }
-    } else if (!l.done) {
-      l.done = true;
-      l.el.textContent = l.ch;
-      l.el.style.opacity = "1";
-    }
-  });
-}
-
-if (reduceMotion && letters.length) {
-  // keep the headline plain and readable
-  letters.forEach((l) => { l.el.style.opacity = "1"; l.el.style.fontVariationSettings = '"wght" 650'; });
-}
-
-// ---------------------------------------------------------------------------
-// Particle field (fixed canvas behind the page)
-// ---------------------------------------------------------------------------
-const canvas = document.getElementById("field");
-const ctx = canvas ? canvas.getContext("2d") : null;
-const HUES = [218, 208, 200];
-let W = 0, H = 0, DPR = 1;
-let particles = [];
-let sparks = [];
-
-function makeParticle() {
-  return {
-    x: Math.random() * W,
-    y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 0.45,
-    vy: (Math.random() - 0.5) * 0.45,
-    r: 0.8 + Math.random() * 1.8,
-    hue: HUES[Math.floor(Math.random() * HUES.length)],
-  };
-}
-
-function resizeField() {
-  if (!canvas) return;
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = Math.round(W * DPR);
-  canvas.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const count = Math.round(clamp((W * H) / 15000, 38, 105));
-  while (particles.length < count) particles.push(makeParticle());
-  particles.length = count;
-  drawField(true); // drawn once, not every frame
-}
-
-function drawField(still) {
-  ctx.clearRect(0, 0, W, H);
-  const LINK = W < 700 ? 100 : 135;
-  const REACH = 200;
-
-  // scrolling shoves the particles, so the field feels attached to the page
-  const push = clamp(scrollDelta * 0.05, -3, 3);
-  scrollDelta *= 0.8;
-
-  for (const p of particles) {
-    if (!still) {
-      p.x += p.vx;
-      p.y += p.vy + push * (0.4 + p.r * 0.3);
-      if (pointer.active && finePointer) {
-        const dx = p.x - pointer.x, dy = p.y - pointer.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 150 && d > 0.1) {
-          const f = (1 - d / 150) * 1.6;
-          p.x += (dx / d) * f;
-          p.y += (dy / d) * f;
-        }
-      }
-      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
-      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
-    }
-  }
-
-  ctx.lineWidth = 0.7;
-  for (let i = 0; i < particles.length; i++) {
-    const a = particles[i];
-    for (let j = i + 1; j < particles.length; j++) {
-      const b = particles[j];
-      const dx = a.x - b.x, dy = a.y - b.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < LINK * LINK) {
-        const alpha = (1 - Math.sqrt(d2) / LINK) * 0.38;
-        ctx.strokeStyle = "hsla(" + ((a.hue + b.hue) / 2) + ",100%,68%," + alpha.toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-    }
-    if (pointer.active && finePointer && !still) {
-      const d = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-      if (d < REACH) {
-        ctx.strokeStyle = "hsla(188,100%,70%," + ((1 - d / REACH) * 0.6).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(pointer.x, pointer.y);
-        ctx.stroke();
-      }
-    }
-  }
-
-  for (const p of particles) {
-    ctx.fillStyle = "hsla(" + p.hue + ",100%,72%,0.14)";
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = "hsla(" + p.hue + ",100%,78%,0.95)";
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-  }
-
-  // click bursts
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const s = sparks[i];
-    s.x += s.vx; s.y += s.vy; s.vx *= 0.96; s.vy *= 0.96; s.life -= 0.022;
-    if (s.life <= 0) { sparks.splice(i, 1); continue; }
-    ctx.fillStyle = "hsla(" + s.hue + ",100%,70%," + s.life.toFixed(2) + ")";
-    ctx.beginPath(); ctx.arc(s.x, s.y, 1.6 + s.life * 1.6, 0, 6.2832); ctx.fill();
-  }
-}
-
-if (canvas && ctx) {
-  resizeField();
-  window.addEventListener("resize", resizeField);
-  if (false) {
-    window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("a, button, input, textarea")) return;
-      for (let i = 0; i < 18; i++) {
-        const ang = (i / 18) * Math.PI * 2 + Math.random() * 0.3;
-        const sp = 2 + Math.random() * 3.5;
-        sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, hue: HUES[i % 3] });
-      }
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// One animation loop for the headline, the field and the cursor glow
-// ---------------------------------------------------------------------------
-let glowX = 0, glowY = 0;
-function loop(now) {
-  if (!document.hidden) {
-    if (ctx && !reduceMotion) drawField(false);
-    if (!reduceMotion) animateLetters(now);
-    if (glow && finePointer && pointer.active) {
-      glowX += (pointer.x - glowX) * 0.12;
-      glowY += (pointer.y - glowY) * 0.12;
-      glow.style.transform = "translate3d(" + glowX.toFixed(1) + "px," + glowY.toFixed(1) + "px,0)";
-    }
-  }
-  requestAnimationFrame(loop);
-}
 
 // ---------------------------------------------------------------------------
 // Section titles decode when they scroll into view
@@ -331,33 +65,42 @@ if (!reduceMotion && "IntersectionObserver" in window) {
 }
 
 // ---------------------------------------------------------------------------
-// Pause the turning neon borders while they are off screen
+// Skills ticker: only moves while it is on screen
 // ---------------------------------------------------------------------------
-if ("IntersectionObserver" in window) {
-  const pauser = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      entry.target.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
-    });
-  }, { rootMargin: "100px" });
-  document.querySelectorAll(".neon, .project, .contact-mail, .phone").forEach((el) => pauser.observe(el));
+const ticker = document.querySelector(".ticker");
+if (ticker && "IntersectionObserver" in window) {
+  new IntersectionObserver((entries) => {
+    ticker.classList.toggle("is-running", entries[0].isIntersecting);
+  }).observe(ticker);
 }
 
 // ---------------------------------------------------------------------------
-// Tilt: windows lean toward the pointer, with a light that follows it
+// Tilt: windows lean toward the pointer, with a light that follows it. The box
+// is measured once on entry and styles are written at most once per frame.
 // ---------------------------------------------------------------------------
 if (finePointer && !reduceMotion) {
   document.querySelectorAll(".tilt").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
+    let box = null, x = 0, y = 0, queued = false;
+    function paint() {
+      queued = false;
+      if (!box) return;
+      const px = clamp((x - box.left) / box.width, 0, 1);
+      const py = clamp((y - box.top) / box.height, 0, 1);
       el.style.setProperty("--ry", ((px - 0.5) * 9).toFixed(2) + "deg");
       el.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
-      el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
-      el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      el.style.setProperty("--lx", (px * box.width).toFixed(0) + "px");
+      el.style.setProperty("--ly", (py * box.height).toFixed(0) + "px");
+    }
+    el.addEventListener("pointerenter", () => {
+      box = el.getBoundingClientRect();
       el.classList.add("is-hot");
     });
+    el.addEventListener("pointermove", (e) => {
+      x = e.clientX; y = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(paint); }
+    });
     el.addEventListener("pointerleave", () => {
+      box = null;
       el.style.setProperty("--rx", "0deg");
       el.style.setProperty("--ry", "0deg");
       el.classList.remove("is-hot");
@@ -366,41 +109,7 @@ if (finePointer && !reduceMotion) {
 }
 
 // ---------------------------------------------------------------------------
-// Project cards: the light follows the pointer, and each card sinks back as
-// the next one slides over it
-// ---------------------------------------------------------------------------
-const projects = Array.from(document.querySelectorAll(".project"));
-projects.forEach((card) => {
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-    card.style.setProperty("--my", (e.clientY - r.top) + "px");
-  });
-});
-
-projects.length = 0; // no per-scroll card scaling
-const stackQuery = window.matchMedia("(min-width: 900px) and (min-height: 680px)");
-function stackCards() {
-  projects.forEach((card, i) => {
-    const next = projects[i + 1];
-    if (!next || !stackQuery.matches || reduceMotion) {
-      card.style.transform = "";
-      card.style.setProperty("--dim", "0");
-      return;
-    }
-    const stuckAt = card.getBoundingClientRect().top;
-    const nextTop = next.getBoundingClientRect().top;
-    const span = window.innerHeight * 0.75;
-    const p = clamp(1 - (nextTop - stuckAt - card.offsetHeight * 0.1) / span, 0, 1);
-    card.style.transform = "scale(" + (1 - 0.06 * p).toFixed(4) + ")";
-    card.style.setProperty("--dim", (0.6 * p).toFixed(3));
-  });
-}
-window.addEventListener("resize", stackCards);
-stackCards();
-
-// ---------------------------------------------------------------------------
-// Hero stage: the three shops, one after another. A scan line wipes in each
+// Hero stage: the main projects, one after another. A scan line wipes in each
 // new screen; the progress line under the active tab runs for the length of
 // the slide and its end moves to the next one.
 // ---------------------------------------------------------------------------
@@ -581,7 +290,7 @@ if (termBody && terminal) {
 }
 
 // ---------------------------------------------------------------------------
-// Copy the email address (and a button that leans toward the pointer)
+// Copy the email address
 // ---------------------------------------------------------------------------
 const copyBtn = document.getElementById("copy-email");
 const copyStatus = document.getElementById("copy-status");
@@ -607,19 +316,6 @@ if (copyBtn) {
       copyStatus.textContent = ok ? "Copied" : "Press Ctrl+C after selecting the address above";
       setTimeout(() => { copyStatus.textContent = ""; }, 2600);
     }
-  });
-}
-
-if (finePointer && !reduceMotion) {
-  document.querySelectorAll(".no-magnetic").forEach((el) => {
-    window.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      if (d < 140) el.style.transform = "translate(" + (dx * 0.28).toFixed(1) + "px," + (dy * 0.28).toFixed(1) + "px)";
-      else el.style.transform = "";
-    }, { passive: true });
   });
 }
 
@@ -669,4 +365,4 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 30000);
 
-onScroll();
+measure();

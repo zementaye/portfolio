@@ -4,19 +4,25 @@ on:
   schedule:
     - cron: "0 3 * * 1"   # Mondays 06:00 Addis Ababa
   push:
+    branches: [main]
     paths: [".github/workflows/screenshots.yml", "scripts/screenshots.py"]
 permissions:
   contents: write
+concurrency: screenshots
 jobs:
   shots:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install playwright pillow && playwright install --with-deps chromium
-      - run: python scripts/screenshots.py
-      - run: |
+      - name: Take screenshots
+        run: python scripts/screenshots.py
+      - name: Save the new pictures
+        if: always()   # keep the good ones even when a site failed
+        run: |
           git config user.name "zementaye"
           git config user.email "zemexasma@gmail.com"
           git add Pictures/Work
