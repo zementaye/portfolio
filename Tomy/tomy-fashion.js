@@ -1,5 +1,5 @@
 function shopNow() {
-    alert("Welcome to Tomy Fashion Collection!");
+    alert("Welcome to Tomi Fashion Collection!");
 }
 
 // Scroll reveal for sections marked .reveal

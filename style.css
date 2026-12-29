@@ -850,3 +850,11 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
   .phone { animation: none; }
   .progress { display: none; }
 }
+
+/* Performance: stop the effects that repaint constantly or blur large areas */
+.aurora i, .neon, .project, .phone, .phone::before, .contact-mail { animation: none !important; will-change: auto !important; }
+.project::before, .project::after, .neon::before, .neon::after { animation: none !important; }
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bar.is-scrolled { background-color: rgba(0, 0, 0, 0.94); }
+#cursor-glow { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }

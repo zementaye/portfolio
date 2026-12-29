@@ -31,9 +31,14 @@ function onScroll() {
   }
   stackCards();
 }
-window.addEventListener("scroll", onScroll, { passive: true });
+let ticking = false;
+window.addEventListener("scroll", () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { ticking = false; onScroll(); });
+}, { passive: true });
 
-const glow = document.getElementById("cursor-glow");
+const glow = null;
 if (glow && finePointer && !reduceMotion) {
   glow.classList.add("is-on");
 }
@@ -42,7 +47,7 @@ if (glow && finePointer && !reduceMotion) {
 // Hero headline: every letter is its own span. Its weight swells (and it picks
 // up colour) near the pointer, and a slow wave runs through the line by itself.
 // ---------------------------------------------------------------------------
-const heroTitle = document.getElementById("hero-title");
+const heroTitle = null; // plain headline: per-letter animation was costly
 const letters = [];
 const GLYPHS = "▮▯░▒▓#%&*+<>/=01";
 const W_MIN = 520;
@@ -186,7 +191,7 @@ function resizeField() {
   const count = Math.round(clamp((W * H) / 15000, 38, 105));
   while (particles.length < count) particles.push(makeParticle());
   particles.length = count;
-  if (reduceMotion) drawField(true);
+  drawField(true); // drawn once, not every frame
 }
 
 function drawField(still) {
@@ -264,7 +269,7 @@ function drawField(still) {
 if (canvas && ctx) {
   resizeField();
   window.addEventListener("resize", resizeField);
-  if (finePointer && !reduceMotion) {
+  if (false) {
     window.addEventListener("pointerdown", (e) => {
       if (e.target.closest("a, button, input, textarea")) return;
       for (let i = 0; i < 18; i++) {
@@ -292,7 +297,6 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
-if (!reduceMotion) requestAnimationFrame(loop);
 
 // ---------------------------------------------------------------------------
 // Section titles decode when they scroll into view
@@ -374,6 +378,7 @@ projects.forEach((card) => {
   });
 });
 
+projects.length = 0; // no per-scroll card scaling
 const stackQuery = window.matchMedia("(min-width: 900px) and (min-height: 680px)");
 function stackCards() {
   projects.forEach((card, i) => {
@@ -606,7 +611,7 @@ if (copyBtn) {
 }
 
 if (finePointer && !reduceMotion) {
-  document.querySelectorAll(".magnetic").forEach((el) => {
+  document.querySelectorAll(".no-magnetic").forEach((el) => {
     window.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
