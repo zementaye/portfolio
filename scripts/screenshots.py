@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 ME = os.environ.get("PORTFOLIO_URL", "https://portfolio-nine-zeta-0dmm3xfld8.vercel.app/")
 SITES = {
-    "auyouth": "https://au-youth.onrender.com/",
+    "auyouth": "https://auyouthvercel.vercel.app/",
     "mj": "https://mjlogisticsenterprise.com/",
     "tomy": ME + "Tomy/tomy-fashion.html",
     "lifehub": "https://lifehub-drab.vercel.app/",

@@ -9,12 +9,12 @@ repo. Read this first in any new session before making changes.
 - Local folder: `C:\Users\HP\portfolio`
 - Downloads folder (where delivered zips land, not the Windows default): `D:\Chrome_Downloads` — use this instead of `$env:USERPROFILE\Downloads` in all commands below.
 - This repo is a portfolio monorepo: Tomy Fashion (`Tomy/`, Flask +
-  MongoDB Atlas admin backend, deployed on Render at
-  `tomy-k4ad.onrender.com`), plus other sub-projects (`IStore/`, `pages/`
+  MongoDB Atlas admin backend, deployed on Vercel at
+  `tomi-fashion-api.vercel.app`), plus other sub-projects (`IStore/`, `pages/`
   including `amrogn/`, etc.) all living side by side under one repo.
-- Tomy's admin backend (`Tomy/admin-backend/`) auto-deploys on Render from
+- Tomy's admin backend (`Tomy/admin-backend/`) auto-deploys on Vercel from
   `main` if auto-deploy is enabled — otherwise trigger a manual deploy from
-  the Render dashboard after pushing.
+  the Vercel dashboard after pushing.
 
 ## The shell is always PowerShell
 

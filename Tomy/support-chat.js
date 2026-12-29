@@ -10,7 +10,7 @@
  * lose it mid-chat, but a new tab/session starts fresh.
  */
 (function () {
-    const CHAT_API_URL = "https://tomy-k4ad.onrender.com/api/chat";
+    const CHAT_API_URL = "https://tomi-fashion-api.vercel.app/api/chat";
     const HISTORY_KEY = "tomiChatHistory";
     const MAX_STORED_TURNS = 24;
 
