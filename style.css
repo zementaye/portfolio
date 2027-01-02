@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Zemen Taye portfolio, dark and futuristic edition
-   Idea: a still night-sky backdrop (colour, grid, stars) with neon-edged
-   windows for the work.
-   Speed rule: nothing animates forever unless it is on screen and moves with
-   transform or opacity only. No backdrop-filter, no full-page canvas, no
-   masks over moving things.
+   Zemen Taye portfolio, "ዘመን" edition
+   Idea: Zemen means an era. One particle cloud (scene.js) changes shape as you
+   travel, and the work flies in from the distance.
+   Speed rule: movement is transform/opacity or GPU only, and everything stops
+   with the "Pause motion" switch or the system's reduced-motion setting.
    ========================================================================== */
 
 @font-face {
@@ -17,17 +16,17 @@
 }
 
 :root {
-  --void: #000000;
-  --panel: rgba(10, 13, 20, 0.68);
-  --panel-solid: #0a0d14;
-  --ink: #f2f6ff;
-  --muted: #9fb0c8;
-  --line: rgba(110, 160, 255, 0.2);
-  --violet: #2b7bff;
-  --magenta: #4aa8ff;
-  --cyan: #bfe3ff;
+  --void: #090424;
+  --panel: rgba(16, 9, 52, 0.72);
+  --panel-solid: #120b38;
+  --ink: #fff6e6;
+  --muted: #c3bbe6;
+  --line: rgba(255, 190, 90, 0.22);
+  --violet: #ff4a2e;
+  --magenta: #ffb21c;
+  --cyan: #ffe2a8;
   --amber: #ffb340;
-  --grad: linear-gradient(100deg, var(--violet), var(--magenta) 52%, var(--cyan));
+  --grad: linear-gradient(100deg, #ff3d6e, #ff6a2e 45%, #ffb21c);
 
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --step-body: clamp(1.0625rem, 1.01rem + 0.22vw, 1.1875rem);
@@ -88,21 +87,6 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
   transform: translateY(-200%);
 }
 .skip:focus { transform: none; }
-
-/* ---------- Backdrop: one still layer ---------- */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: -3;
-  pointer-events: none;
-  background:
-    url("Pictures/Bg/stars.svg") center / cover no-repeat,
-    radial-gradient(circle at 13vmax 7vmax, rgba(43, 123, 255, 0.5), transparent 20vmax),
-    radial-gradient(circle at calc(100% - 9vmax) calc(18vh + 31vmax), rgba(74, 168, 255, 0.36), transparent 20vmax),
-    radial-gradient(circle at calc(12vw + 31vmax) calc(100% + 3vmax), rgba(191, 227, 255, 0.3), transparent 20vmax),
-    linear-gradient(rgba(110, 160, 255, 0.05) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, rgba(110, 160, 255, 0.05) 1px, transparent 1px) 0 0 / 64px 64px;
-}
 
 .progress {
   position: fixed;
@@ -474,43 +458,7 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
 }
 .section-lede { margin-top: 18px; font-size: var(--step-lead); line-height: 1.4; color: var(--muted); }
 
-/* ---------- Projects: they stack like a deck as you scroll ---------- */
-.stack { display: grid; gap: clamp(28px, 5vw, 56px); }
-
-.project {
-  --n: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  padding: clamp(20px, 3vw, 40px);
-  border: 1.5px solid transparent;
-  border-radius: 28px;
-  background:
-    radial-gradient(90% 120% at 100% 0, color-mix(in srgb, var(--c2) 13%, #090c13), #090c13 60%) padding-box,
-    conic-gradient(from 210deg, var(--c1), var(--c2), var(--c3), var(--c1)) border-box;
-}
-.project::before {
-  /* the card warms up under the pointer; only opacity changes */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(70% 90% at 30% 40%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 70%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.project:hover::before { opacity: 1; }
-.project--flip { grid-template-columns: 0.8fr 1.2fr; }
-.project--flip .project-media { order: 2; }
-
-@media (min-width: 900px) and (min-height: 680px) {
-  .project { position: sticky; top: calc(var(--bar) + 8px + var(--n) * 16px); }
-  .stack { gap: 22vh; padding-bottom: 8vh; }
-}
-
+/* ---------- Projects ---------- */
 .project-media { position: relative; }
 .project-media .window { border-radius: 14px; }
 .project-media .window img { width: 100%; aspect-ratio: 1440 / 900; object-fit: cover; object-position: top; }
@@ -527,9 +475,7 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px color-mix(in srgb, var(--c2) 45%, transparent);
   transition: transform 0.6s var(--ease);
 }
-.project--flip .phone { right: auto; left: -4%; }
 .phone img { width: 100%; border-radius: 17px; }
-.project:hover .phone { transform: translateY(-14px) rotate(1.2deg); }
 
 .project-text h3 {
   font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.1rem);
@@ -769,10 +715,6 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 900px) {
-  .project, .project--flip { grid-template-columns: 1fr; }
-  .project--flip .project-media { order: 0; }
-  .project-media { margin-bottom: 8%; }
-  .phone, .project--flip .phone { right: 3%; left: auto; bottom: -10%; width: 26%; }
   .bots, .about { grid-template-columns: 1fr; }
   .terminal { position: relative; top: 0; }
   .bot.is-active { transform: none; }
@@ -789,14 +731,118 @@ code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); backgrou
   .foot-in { justify-content: center; text-align: center; }
 }
 
-/* ---------- Reduced motion: keep the look, drop the movement ---------- */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; }
-  .js .hero-in { opacity: 1; }
-  .slide.is-active { transition: none; }
-  .ticker { overflow-x: auto; }
-  .tilt { transform: none; transition: none; }
-  .project:hover .phone { transform: none; }
-  .progress { display: none; }
+/* ==========================================================================
+   The ዘመን layer
+   ========================================================================== */
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Zemen Ethiopic"; src: url("fonts/noto-sans-ethiopic-ethiopic-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+:root { --display: "Unbounded", var(--font); }
+
+body { background: transparent; }
+html { background: radial-gradient(120% 80% at 80% 0%, #24106b 0%, transparent 60%), radial-gradient(90% 70% at 0% 100%, #3b0b3f 0%, transparent 60%), var(--void) fixed; }
+#space { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; pointer-events: none; }
+html, body { overflow-x: clip; }
+
+h1, h2, h3, .contact-ask { font-family: var(--display); letter-spacing: -0.02em; }
+.section-title { font-size: clamp(2.2rem, 1rem + 5vw, 5rem); line-height: 1.02; font-weight: 800; }
+
+.bar { background: rgba(18, 11, 56, 0.94); }
+.wordmark-glyph { font-family: "Zemen Ethiopic"; font-size: 1.5rem; line-height: 1; color: var(--magenta); }
+.calm-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.calm-btn:hover { color: var(--ink); border-color: var(--magenta); }
+
+/* ---------- Hero ---------- */
+.hero { min-height: calc(100svh - 68px); display: flex; align-items: flex-end; padding: 0 0 clamp(28px, 5vh, 64px); text-align: center; position: relative; }
+.hero::before { content: none; }
+.hero .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.hero-mark { position: absolute; left: 0; right: 0; top: 12%; font: 800 clamp(5rem, 22vw, 17rem)/1 "Zemen Ethiopic"; color: var(--magenta); }
+.space-ready .hero-mark { visibility: hidden; }
+.hero-title { font-size: clamp(1.5rem, 0.8rem + 2.6vw, 3rem); line-height: 1.12; font-weight: 700; max-width: 22ch; margin: 0; text-shadow: 0 2px 24px var(--void); }
+.hero-row { display: flex; flex-direction: column; align-items: center; gap: 20px; margin: 0; }
+.hero-lede { max-width: 52ch; margin: 0; color: var(--muted); text-shadow: 0 2px 14px var(--void); }
+.hero-actions { display: flex; gap: 24px; align-items: center; }
+.hero-hint { font-size: var(--step-small); color: var(--muted); opacity: 0.8; }
+.calm .hero-hint { display: none; }
+.hero .status { margin: 0; }
+.hero-in { opacity: 1; animation: none; transform: none; }
+.js:not(.calm) .hero .wrap > * { animation: rise 0.9s var(--ease) both; animation-delay: 1.1s; }
+.js:not(.calm) .hero .wrap > :nth-child(2) { animation-delay: 1.25s; }
+.js:not(.calm) .hero .wrap > :nth-child(n+3) { animation-delay: 1.45s; }
+@keyframes rise { from { opacity: 0; translate: 0 34px; } }
+
+/* ---------- Skills ring ---------- */
+.orbit { height: 240px; perspective: 1100px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; position: relative; }
+.orbit:active { cursor: grabbing; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; --r: 600px; --turn: 0deg; transform: translateZ(calc(var(--r) * -1)) rotateX(-8deg) rotateY(var(--turn)); }
+.orbit-ring li { position: absolute; left: -85px; top: -27px; width: 170px; height: 54px; display: grid; place-items: center; font: 600 0.95rem var(--display); border: 1px solid var(--line); border-radius: 12px; background: rgba(32, 18, 92, 0.85); transform: rotateY(calc(var(--k) * 18deg)) translateZ(var(--r)); }
+.orbit-ring li:nth-child(3n) { border-color: #17d98b; } .orbit-ring li:nth-child(3n+1) { border-color: #ffb21c; } .orbit-ring li:nth-child(3n+2) { border-color: #ff4a6e; }
+
+/* ---------- The flight ---------- */
+.section--work .section-head { text-align: center; display: block; margin-inline: auto; padding-inline: var(--gutter); }
+.section--work .section-lede { margin-inline: auto; }
+.section--work .wrap { width: 100%; max-width: none; padding-inline: 0; }
+.flight .project { --in: 1; --out: 0; height: 190svh; position: relative; top: auto; margin: 0; padding: 0; display: block; border: 0; background: none; box-shadow: none; overflow: visible; transform: none; }
+.flight .project::before, .flight .project::after { content: none; }
+.project-pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); width: min(1360px, 100%); margin-inline: auto; padding: var(--bar) var(--gutter) 24px; perspective: 1400px; }
+.flight .project--flip .project-pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.flight .project--flip .project-media { order: 2; }
+.flight .project--flip .project-text { order: 1; }
+.flight .project-media { --dir: 1; position: relative; transform-style: preserve-3d; padding-bottom: 40px;
+  transform:
+    translate3d(calc((1 - var(--in)) * var(--dir) * 30vw + var(--out) * var(--dir) * -45vw), calc((1 - var(--in)) * 22vh), calc((1 - var(--in)) * -1900px + var(--out) * 700px))
+    rotateY(calc(var(--dir) * (11deg + (1 - var(--in)) * -75deg) + var(--out) * var(--dir) * 55deg))
+    rotateZ(calc((1 - var(--in)) * var(--dir) * -12deg));
+  opacity: calc(min(1, var(--in) * 2.2) * (1 - var(--out))); }
+.flight .project--flip .project-media { --dir: -1; }
+.flight .project-media .window { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.2s ease-out; position: relative; box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.75), 0 0 70px -10px var(--c1); border: 2px solid transparent; background: linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, conic-gradient(from var(--spin, 210deg), var(--c1), var(--c2), var(--c3), var(--c1)) border-box; border-radius: 18px; overflow: hidden; width: 100%; }
+.flight .project-media .window img { width: 100%; }
+.flight .project-media .window::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--lx, -50%) var(--ly, -50%), rgba(255, 246, 230, 0.2), transparent 60%); }
+.flight .project-media .phone { position: absolute; bottom: 0; right: -3%; left: auto; width: 21%; margin: 0; transform: translate3d(calc((1 - var(--in)) * 40vw + var(--out) * 30vw), calc((1 - var(--in)) * -30vh), calc(110px + (1 - var(--in)) * 500px)) rotateY(calc((1 - var(--in)) * 220deg - 14deg)); }
+.flight .project--flip .phone { right: auto; left: -3%; }
+.flight .project-text { position: relative; transform: translate3d(0, calc((1 - var(--in)) * 90px - var(--out) * 120px), 0); opacity: calc(clamp(0, (var(--in) - 0.45) * 2, 1) * (1 - var(--out) * 1.6)); text-shadow: 0 2px 18px var(--void); padding: 0; max-width: 34rem; }
+.flight .project-text::before { content: ""; position: absolute; inset: -48px -56px; z-index: -1; background: radial-gradient(closest-side, rgba(9, 4, 36, 0.66) 50%, transparent); }
+.flight .project-text h3 { font-size: clamp(1.8rem, 0.9rem + 2.6vw, 3.4rem); line-height: 1.06; font-weight: 800; color: var(--ink); }
+.flight .project-text p { color: var(--ink); opacity: 0.86; margin-top: 16px; font-size: 1.05rem; }
+.flight .project-text .chips { margin-top: 18px; text-shadow: none; }
+.flight .project-text .btn { margin-top: 22px; background: linear-gradient(100deg, var(--c1), var(--c2)); color: #10062e; text-shadow: none; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 210deg; }
+@keyframes spin { to { --spin: 570deg; } }
+:root:not(.calm) .flight .window { animation: spin 7s linear infinite; }
+
+.btn { font-family: var(--font); color: #10062e; }
+.section--bots, .section--about, .contact { position: relative; }
+.section--about .about-body { background: rgba(9, 4, 36, 0.7); border-radius: 24px; padding: 28px; }
+.era { border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 28px; background: linear-gradient(120deg, rgba(255, 74, 46, 0.18), rgba(122, 77, 255, 0.18)); }
+.era-line { font: 600 clamp(1.15rem, 1rem + 1vw, 1.7rem)/1.3 var(--display); }
+.era-line strong { color: var(--magenta); }
+.era-sub { color: var(--muted); font-size: var(--step-small); margin-top: 8px; }
+.contact { padding-block: clamp(220px, 38vh, 400px) 40px; display: flex; align-items: flex-end; text-align: center; }
+.contact-actions { justify-content: center; }
+.contact-ask { margin-inline: auto; }
+
+/* ---------- Phones and narrow screens ---------- */
+@media (max-width: 900px) {
+  .project-pin, .flight .project--flip .project-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 12px; }
+  .flight .project .project-media { order: 1; }
+  .flight .project .project-text { order: 2; }
+  .flight .project-media { padding-bottom: 18px; width: 92%; justify-self: center; }
+  .flight .project-media .phone { display: block; width: 22%; }
+  .flight .project-text h3 { font-size: 1.6rem; }
+  .flight .project-text p { font-size: 0.93rem; line-height: 1.45; margin-top: 8px; }
+  .flight .project-text .chips { margin-top: 10px; }
+  .flight .project-text .btn { margin-top: 12px; }
+  .flight .project-text::before { inset: -20px; }
+  .orbit { height: 180px; } .orbit-ring { --r: 520px; }
+  .bar nav { gap: 2px; }
 }
+@media (max-width: 480px) { .wordmark { font-size: 0; } .wordmark-glyph { font-size: 1.6rem; } }
+
+/* ---------- Motion off: a plain, still page ---------- */
+.calm .flight .project { height: auto; }
+.calm .project-pin { position: static; height: auto; padding-block: 48px; }
+.calm .flight .project-media, .calm .flight .project-media .phone, .calm .flight .project-text { transform: none; opacity: 1; }
+.calm .flight .project-media .window { transform: none; }
+.calm *, .calm *::before { animation: none !important; transition: none !important; }
+.calm html { scroll-behavior: auto; }
+.no-webgl .hero-mark { visibility: visible; }
+.no-webgl .hero-hint { display: none; }

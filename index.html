@@ -3,37 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zemen Taye | Web developer in Addis Ababa</title>
+  <title>Zemen Taye | Software engineer in Addis Ababa</title>
   <meta name="description" content="Zemen Taye builds online shops, web apps and Telegram bots from Addis Ababa. Three shops, a recipe finder, a life-management app, an Amharic OCR API, a youth community portal, a logistics company site and four bots, built and shipped.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#090424">
   <meta name="color-scheme" content="dark">
-  <meta property="og:title" content="Zemen Taye | Web developer in Addis Ababa">
+  <meta property="og:title" content="Zemen Taye | Software engineer in Addis Ababa">
   <meta property="og:description" content="Online shops, a recipe finder, a life-management app and Telegram bots, built and shipped from Addis Ababa.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="Pictures/Work/tomy-desktop.webp">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M16 17h32v8L27 43h21v6H16v-8l21-18H16z' fill='%234aa8ff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090424'/%3E%3Cpath d='M16 17h32v8L27 43h21v6H16v-8l21-18H16z' fill='%23ffb21c'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/noto-sans-ethiopic-ethiopic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    (function (d) {
+      d.classList.add("js");
+      var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { var s = localStorage.getItem("calm"); if (s !== null) calm = s === "1"; } catch (e) {}
+      if (calm) d.classList.add("calm");
+    })(document.documentElement);
+  </script>
 </head>
 <body>
 
 <a class="skip" href="#work">Skip to the work</a>
 
-<!-- Fixed backdrop: colour, grid and a star field. All still, so it costs nothing while scrolling -->
-<div class="aurora" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
 <header class="bar" id="bar">
   <a class="wordmark" href="#top" aria-label="Zemen Taye, back to top">
-    <svg class="wordmark-glyph" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
-      <defs>
-        <linearGradient id="zg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#2b7bff"/><stop offset=".5" stop-color="#4aa8ff"/><stop offset="1" stop-color="#bfe3ff"/>
-        </linearGradient>
-      </defs>
-      <path d="M16 17h32v8L27 43h21v6H16v-8l21-18H16z" fill="url(#zg)"/>
-    </svg>
+    <span class="wordmark-glyph" aria-hidden="true">ዘ</span>
     Zemen Taye
   </a>
   <nav aria-label="Main">
@@ -41,76 +42,53 @@
     <a class="nav-extra" href="#bots">Bots</a>
     <a class="nav-extra" href="#about">About</a>
     <a href="#contact">Contact</a>
+    <button type="button" id="calm" class="calm-btn" aria-pressed="false">Pause motion</button>
   </nav>
 </header>
 
 <main id="top">
 
   <!-- ============ Hero ============ -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="status hero-in" style="--i:0"><span class="dot" aria-hidden="true"></span>Open to remote projects, from Addis Ababa</p>
-
-      <h1 id="hero-title" class="hero-title">Online shops, the admin behind them, and the bots around them.</h1>
-
-      <div class="hero-row hero-in" style="--i:2">
-        <p class="hero-lede">I'm Zemen. I build the storefront, the page where the owner edits products, and the Telegram bots that keep a group chat busy.</p>
+  <section class="hero" aria-labelledby="hero-title" data-shape="zemen" data-y="0.34" data-my="0.42" data-colors="#ffb21c,#ff3d6e">
+    <p class="hero-mark" aria-hidden="true">ዘመን</p>
+    <div class="wrap hero-in">
+      <h1 id="hero-title" class="hero-title">Zemen Taye, software engineer in Addis Ababa</h1>
+      <div class="hero-row">
+        <p class="hero-lede">I build online shops, the admin behind them, and the Telegram bots around them. Zemen means an era. Scroll through mine.</p>
         <div class="hero-actions">
-          <a class="btn" href="#work">See the work</a>
+          <a class="btn magnetic" href="#work">See the work</a>
           <a class="textlink" href="mailto:zemexasma@gmail.com?subject=Portfolio%20inquiry">Email me</a>
         </div>
       </div>
-
-      <div class="stage hero-in" style="--i:3" id="stage" role="group" aria-roledescription="carousel" aria-label="Screens from my main projects">
-        <div class="window neon tilt" id="stage-window">
-          <div class="window-bar" aria-hidden="true">
-            <span class="window-dots"><i></i><i></i><i></i></span>
-            <span class="window-url" id="stage-url">auyouthvercel.vercel.app</span>
-          </div>
-          <div class="window-body">
-            <a class="slide is-active" href="https://auyouthvercel.vercel.app/" target="_blank" rel="noopener" data-url="auyouthvercel.vercel.app" aria-label="Open AU Youth Community">
-              <picture>
-                <source media="(max-width: 700px)" srcset="Pictures/Work/auyouth-phone.webp">
-                <img src="Pictures/Work/auyouth-desktop.webp" width="1440" height="900" fetchpriority="high" alt="The AU Youth Community home page on a desktop screen">
-              </picture>
-            </a>
-            <a class="slide" href="https://mjlogisticsenterprise.com/" target="_blank" rel="noopener" data-url="mjlogisticsenterprise.com" aria-label="Open MJ Logistics Enterprise" tabindex="-1">
-              <picture>
-                <source media="(max-width: 700px)" srcset="Pictures/Work/mj-phone.webp">
-                <img src="Pictures/Work/mj-desktop.webp" width="1440" height="900" loading="lazy" alt="The MJ Logistics Enterprise home page on a desktop screen">
-              </picture>
-            </a>
-            <a class="slide" href="Tomy/tomy-fashion.html" data-url="Tomi Fashion" aria-label="Open Tomi Fashion" tabindex="-1">
-              <picture>
-                <source media="(max-width: 700px)" srcset="Pictures/Work/tomy-phone.webp">
-                <img src="Pictures/Work/tomy-desktop.webp" width="1440" height="900" loading="lazy" alt="Tomi Fashion on a desktop screen">
-              </picture>
-            </a>
-            <a class="slide" href="https://lifehub-drab.vercel.app/" target="_blank" rel="noopener" data-url="lifehub-drab.vercel.app" aria-label="Open LifeHub" tabindex="-1">
-              <picture>
-                <source media="(max-width: 700px)" srcset="Pictures/Work/lifehub-phone.webp">
-                <img src="Pictures/Work/lifehub-desktop.webp" width="1440" height="900" loading="lazy" alt="The LifeHub home page on a desktop screen">
-              </picture>
-            </a>
-            <span class="scan" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div class="stage-tabs" id="stage-tabs">
-          <button type="button" class="is-active" aria-current="true">AU Youth Community</button>
-          <button type="button">MJ Logistics Enterprise</button>
-          <button type="button">Tomi Fashion</button>
-          <button type="button">LifeHub</button>
-        </div>
-      </div>
+      <p class="hero-hint">Move through the particles, or click the dark to set off a shockwave.</p>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Open to remote projects</p>
     </div>
   </section>
 
-  <!-- ============ Skills ticker ============ -->
-  <div class="ticker" aria-label="Builds with HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind, Node.js, Express, Python, Flask, FastAPI, Tesseract, OpenCV, Docker, MongoDB, PostgreSQL, Supabase and SQLite">
-    <div class="ticker-track" aria-hidden="true">
-      <ul><li>HTML</li><li>CSS</li><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>Tailwind</li><li>Node.js</li><li>Express</li><li>Python</li><li>Flask</li><li>FastAPI</li><li>Tesseract</li><li>OpenCV</li><li>Docker</li><li>MongoDB</li><li>PostgreSQL</li><li>Supabase</li><li>SQLite</li><li>Telegram bots</li></ul>
-      <ul><li>HTML</li><li>CSS</li><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>Tailwind</li><li>Node.js</li><li>Express</li><li>Python</li><li>Flask</li><li>FastAPI</li><li>Tesseract</li><li>OpenCV</li><li>Docker</li><li>MongoDB</li><li>PostgreSQL</li><li>Supabase</li><li>SQLite</li><li>Telegram bots</li></ul>
-    </div>
+  <!-- ============ Skills ring ============ -->
+  <div class="orbit" role="img" aria-label="Builds with HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind, Node.js, Express, Python, Flask, FastAPI, Tesseract, OpenCV, Docker, MongoDB, PostgreSQL, Supabase, SQLite and Telegram bots">
+    <ul class="orbit-ring" id="orbit" aria-hidden="true">
+      <li style="--k:0">HTML</li>
+      <li style="--k:1">CSS</li>
+      <li style="--k:2">JavaScript</li>
+      <li style="--k:3">TypeScript</li>
+      <li style="--k:4">React</li>
+      <li style="--k:5">Next.js</li>
+      <li style="--k:6">Tailwind</li>
+      <li style="--k:7">Node.js</li>
+      <li style="--k:8">Express</li>
+      <li style="--k:9">Python</li>
+      <li style="--k:10">Flask</li>
+      <li style="--k:11">FastAPI</li>
+      <li style="--k:12">Tesseract</li>
+      <li style="--k:13">OpenCV</li>
+      <li style="--k:14">Docker</li>
+      <li style="--k:15">MongoDB</li>
+      <li style="--k:16">PostgreSQL</li>
+      <li style="--k:17">Supabase</li>
+      <li style="--k:18">SQLite</li>
+      <li style="--k:19">Telegram bots</li>
+    </ul>
   </div>
 
   <!-- ============ Work ============ -->
@@ -121,8 +99,9 @@
         <p class="section-lede">Every project here opens as a live site or its code.</p>
       </header>
 
-      <div class="stack">
-        <article class="project" style="--n:0; --c1:#2fd27a; --c2:#fcd116; --c3:#17e4ff">
+      <div class="flight">
+        <article class="project" style="--n:0; --c1:#2fd27a; --c2:#fcd116; --c3:#17e4ff" data-shape="africa" data-colors="#17d98b,#ffd23f" data-x="0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">auyouthvercel.vercel.app</span></div>
@@ -136,9 +115,11 @@
             <ul class="chips" aria-label="Built with"><li>Next.js</li><li>React</li><li>TypeScript</li><li>Supabase</li><li>GSAP</li></ul>
             <a class="btn" href="https://auyouthvercel.vercel.app/" target="_blank" rel="noopener">Open AU Youth</a>
           </div>
+          </div>
         </article>
 
-        <article class="project project--flip" style="--n:1; --c1:#ff6a2b; --c2:#ffb340; --c3:#3d7bff">
+        <article class="project project--flip" style="--n:1; --c1:#ff6a2b; --c2:#ffb340; --c3:#3d7bff" data-shape="globe" data-colors="#25c8ff,#3a5bff" data-x="-0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">mjlogisticsenterprise.com</span></div>
@@ -152,9 +133,11 @@
             <ul class="chips" aria-label="Built with"><li>Next.js</li><li>TypeScript</li><li>Tailwind</li><li>FastAPI</li><li>PostgreSQL</li></ul>
             <a class="btn" href="https://mjlogisticsenterprise.com/" target="_blank" rel="noopener">Open the site</a>
           </div>
+          </div>
         </article>
 
-        <article class="project" style="--n:2; --c1:#ff8a3d; --c2:#ff3d9a; --c3:#8a5cff">
+        <article class="project" style="--n:2; --c1:#ff8a3d; --c2:#ff3d9a; --c3:#8a5cff" data-shape="shirt" data-colors="#ff3d9a,#ff8a3d" data-x="0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">Tomi Fashion</span></div>
@@ -168,9 +151,11 @@
             <ul class="chips" aria-label="Built with"><li>Flask</li><li>MongoDB Atlas</li><li>JavaScript</li></ul>
             <a class="btn" href="Tomy/tomy-fashion.html">Open Tomi Fashion</a>
           </div>
+          </div>
         </article>
 
-        <article class="project project--flip" style="--n:3; --c1:#3ddc97; --c2:#17e4ff; --c3:#8a5cff">
+        <article class="project project--flip" style="--n:3; --c1:#3ddc97; --c2:#17e4ff; --c3:#8a5cff" data-shape="rings" data-colors="#3ddc97,#25c8ff" data-x="-0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">lifehub-drab.vercel.app</span></div>
@@ -184,9 +169,11 @@
             <ul class="chips" aria-label="Built with"><li>Flask</li><li>SQLite</li><li>JavaScript</li></ul>
             <a class="btn" href="https://lifehub-drab.vercel.app/" target="_blank" rel="noopener">Open LifeHub</a>
           </div>
+          </div>
         </article>
 
-        <article class="project" style="--n:4; --c1:#ffb340; --c2:#ff5d5d; --c3:#ff3d9a">
+        <article class="project" style="--n:4; --c1:#ffb340; --c2:#ff5d5d; --c3:#ff3d9a" data-shape="flame" data-colors="#ffd23f,#ff3b1f" data-x="0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">pages/amrogn/amrogn.html</span></div>
@@ -200,9 +187,11 @@
             <ul class="chips" aria-label="Built with"><li>JavaScript</li></ul>
             <a class="btn" href="pages/amrogn/amrogn.html">Open Amrogn Chicken</a>
           </div>
+          </div>
         </article>
 
-        <article class="project project--flip" style="--n:5; --c1:#17e4ff; --c2:#8a5cff; --c3:#3d7bff">
+        <article class="project project--flip" style="--n:5; --c1:#17e4ff; --c2:#8a5cff; --c3:#3d7bff" data-shape="phone" data-colors="#b9c6ff,#7a4dff" data-x="-0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">IStore/istore.html</span></div>
@@ -216,9 +205,11 @@
             <ul class="chips" aria-label="Built with"><li>JavaScript</li><li>Flask</li></ul>
             <a class="btn" href="IStore/istore.html">Open Apple Store by Sophi</a>
           </div>
+          </div>
         </article>
 
-        <article class="project" style="--n:6; --c1:#ff6b4a; --c2:#ffc94a; --c3:#3ddc97">
+        <article class="project" style="--n:6; --c1:#ff6b4a; --c2:#ffc94a; --c3:#3ddc97" data-shape="jebena" data-colors="#ff7a2e,#ffc94a" data-x="0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">habesha-recipe-finder-psi.vercel.app</span></div>
@@ -232,9 +223,11 @@
             <ul class="chips" aria-label="Built with"><li>React</li><li>Vite</li><li>Node.js</li><li>Express</li></ul>
             <a class="btn" href="https://habesha-recipe-finder-psi.vercel.app/" target="_blank" rel="noopener">Open the recipe finder</a>
           </div>
+          </div>
         </article>
 
-        <article class="project project--flip" style="--n:7; --c1:#b36bff; --c2:#ff5d8f; --c3:#ffd24a">
+        <article class="project project--flip" style="--n:7; --c1:#b36bff; --c2:#ff5d8f; --c3:#ffd24a" data-shape="fidel" data-colors="#b36bff,#ff5d8f" data-x="-0.52" data-y="0.12" data-scale="1.15" data-alpha="0.8">
+          <div class="project-pin">
           <div class="project-media">
             <div class="window neon tilt">
               <div class="window-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-url">amharic-api-10v0.onrender.com</span></div>
@@ -248,13 +241,14 @@
             <ul class="chips" aria-label="Built with"><li>FastAPI</li><li>Tesseract</li><li>OpenCV</li><li>Docker</li></ul>
             <a class="btn" href="https://amharic-api-10v0.onrender.com/dashboard" target="_blank" rel="noopener">Try the API</a>
           </div>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
   <!-- ============ Bots ============ -->
-  <section id="bots" class="section section--bots" aria-labelledby="bots-title">
+  <section id="bots" class="section section--bots" aria-labelledby="bots-title" data-shape="chat" data-colors="#25c8ff,#17d98b" data-x="0.5" data-y="-0.1" data-alpha="0.3">
     <div class="wrap bots">
       <div class="bots-left">
         <header class="bots-head">
@@ -304,10 +298,14 @@
   </section>
 
   <!-- ============ About ============ -->
-  <section id="about" class="section section--about" aria-labelledby="about-title">
+  <section id="about" class="section section--about" aria-labelledby="about-title" data-shape="helix" data-colors="#ffb21c,#7a4dff" data-x="-0.84" data-alpha="0.4">
     <div class="wrap about">
       <h2 id="about-title" class="section-title" data-scramble>About</h2>
       <div class="about-body">
+        <div class="era" id="era" hidden>
+          <p class="era-line">Today in Addis Ababa it is <strong id="era-date"></strong>.</p>
+          <p class="era-sub">Ethiopia keeps its own calendar, so the year here runs seven or eight behind yours.</p>
+        </div>
         <p class="about-lead">I studied computer science: programming fundamentals, data structures, algorithms and software engineering. Since then I have put that to work on real interfaces and on the systems behind them.</p>
         <p>I care about pages that load fast on a phone, fit any screen and do not look like a template. So far that has meant a clothing store, a restaurant site, a storefront for Apple devices, an admin dashboard and a few bots.</p>
         <dl class="facts">
@@ -343,7 +341,7 @@
   </section>
 
   <!-- ============ Contact ============ -->
-  <section id="contact" class="contact" aria-labelledby="contact-title">
+  <section id="contact" class="contact" aria-labelledby="contact-title" data-shape="envelope" data-colors="#ffb21c,#ff4a2e" data-y="0.6" data-my="0.6" data-scale="0.42" data-alpha="0.7">
     <div class="wrap">
       <h2 id="contact-title" class="contact-ask">Have a project in mind? Write to me.</h2>
       <a class="contact-mail" href="mailto:zemexasma@gmail.com?subject=Portfolio%20inquiry">zemexasma@gmail.com</a>
@@ -363,16 +361,17 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>Zemen Taye, web developer</p>
+    <p>Zemen Taye, software engineer</p>
     <nav aria-label="Footer">
       <a href="#work">Work</a>
       <a href="#bots">Bots</a>
       <a href="#about">About</a>
     </nav>
-    <p>2026</p>
+    <p>2027</p>
   </div>
 </footer>
 
 <script src="script.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>

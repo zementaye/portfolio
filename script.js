@@ -1,5 +1,5 @@
 const root = document.documentElement;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = document.documentElement.classList.contains("calm");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -65,111 +65,109 @@ if (!reduceMotion && "IntersectionObserver" in window) {
 }
 
 // ---------------------------------------------------------------------------
-// Skills ticker: only moves while it is on screen
+// "Pause motion" switch, remembered for next time
 // ---------------------------------------------------------------------------
-const ticker = document.querySelector(".ticker");
-if (ticker && "IntersectionObserver" in window) {
-  new IntersectionObserver((entries) => {
-    ticker.classList.toggle("is-running", entries[0].isIntersecting);
-  }).observe(ticker);
+const calmBtn = document.getElementById("calm");
+const isCalm = () => root.classList.contains("calm");
+function labelCalm() {
+  calmBtn.textContent = isCalm() ? "Play motion" : "Pause motion";
+  calmBtn.setAttribute("aria-pressed", String(isCalm()));
 }
-
-// ---------------------------------------------------------------------------
-// Tilt: windows lean toward the pointer, with a light that follows it. The box
-// is measured once on entry and styles are written at most once per frame.
-// ---------------------------------------------------------------------------
-if (finePointer && !reduceMotion) {
-  document.querySelectorAll(".tilt").forEach((el) => {
-    let box = null, x = 0, y = 0, queued = false;
-    function paint() {
-      queued = false;
-      if (!box) return;
-      const px = clamp((x - box.left) / box.width, 0, 1);
-      const py = clamp((y - box.top) / box.height, 0, 1);
-      el.style.setProperty("--ry", ((px - 0.5) * 9).toFixed(2) + "deg");
-      el.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
-      el.style.setProperty("--lx", (px * box.width).toFixed(0) + "px");
-      el.style.setProperty("--ly", (py * box.height).toFixed(0) + "px");
-    }
-    el.addEventListener("pointerenter", () => {
-      box = el.getBoundingClientRect();
-      el.classList.add("is-hot");
-    });
-    el.addEventListener("pointermove", (e) => {
-      x = e.clientX; y = e.clientY;
-      if (!queued) { queued = true; requestAnimationFrame(paint); }
-    });
-    el.addEventListener("pointerleave", () => {
-      box = null;
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-      el.classList.remove("is-hot");
-    });
+if (calmBtn) {
+  labelCalm();
+  calmBtn.addEventListener("click", () => {
+    root.classList.toggle("calm");
+    try { localStorage.setItem("calm", isCalm() ? "1" : "0"); } catch (e) {}
+    labelCalm();
+    measure();
+    flight();
   });
 }
 
 // ---------------------------------------------------------------------------
-// Hero stage: the main projects, one after another. A scan line wipes in each
-// new screen; the progress line under the active tab runs for the length of
-// the slide and its end moves to the next one.
+// The flight: each project comes out of the distance, holds, then sweeps past.
+// CSS does the 3D; this only says how far through each one we are.
+//   --in  0 → 1 while it arrives, --out 0 → 1 while it leaves
 // ---------------------------------------------------------------------------
-const stage = document.getElementById("stage");
-if (stage) {
-  const slides = Array.from(stage.querySelectorAll(".slide"));
-  const tabs = Array.from(stage.querySelectorAll(".stage-tabs button"));
-  const url = document.getElementById("stage-url");
-  const scan = stage.querySelector(".scan");
-  let index = 0;
-  let first = true;
-
-  function show(n) {
-    const prev = index;
-    index = (n + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      const on = i === index;
-      slide.classList.toggle("is-prev", !first && i === prev && !on);
-      slide.classList.toggle("is-active", on);
-      slide.tabIndex = on ? 0 : -1;
-    });
-    tabs.forEach((tab, i) => {
-      const on = i === index;
-      tab.classList.remove("run");
-      tab.classList.toggle("is-active", on);
-      if (on) tab.setAttribute("aria-current", "true"); else tab.removeAttribute("aria-current");
-    });
-    if (url) url.textContent = slides[index].dataset.url || "";
-    if (scan && !first && !reduceMotion) {
-      scan.classList.remove("go");
-      void scan.offsetWidth;
-      scan.classList.add("go");
-    }
-    if (!reduceMotion) {
-      void tabs[index].offsetWidth; // restart the progress animation
-      tabs[index].classList.add("run");
-    }
-    first = false;
-  }
-
-  tabs.forEach((tab, i) => tab.addEventListener("click", () => show(i)));
-  tabs.forEach((tab) => tab.addEventListener("animationend", () => show(index + 1)));
-
-  // Hold the slide while someone looks at it, or when the hero is off screen
-  let hovering = false;
-  let visible = true;
-  function syncPause() { stage.dataset.paused = String(hovering || !visible); }
-  stage.addEventListener("pointerenter", () => { hovering = true; syncPause(); });
-  stage.addEventListener("pointerleave", () => { hovering = false; syncPause(); });
-  stage.addEventListener("focusin", () => { hovering = true; syncPause(); });
-  stage.addEventListener("focusout", () => { hovering = false; syncPause(); });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      visible = entries[0].isIntersecting;
-      syncPause();
-    }, { threshold: 0.2 }).observe(stage);
-  }
-
-  show(0);
+const projects = Array.from(document.querySelectorAll(".project"));
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+function flight() {
+  const vh = window.innerHeight;
+  projects.forEach((p) => {
+    const r = p.getBoundingClientRect();
+    if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+    const enter = ease(clamp((vh * 0.9 - r.top) / (vh * 0.9), 0, 1));
+    const leave = clamp((vh * 1.12 - r.bottom) / (vh * 0.72), 0, 1);
+    p.style.setProperty("--in", isCalm() ? 1 : enter.toFixed(4));
+    p.style.setProperty("--out", isCalm() ? 0 : (leave * leave).toFixed(4));
+  });
 }
+let flying = false;
+const queueFlight = () => { if (!flying) { flying = true; requestAnimationFrame(() => { flying = false; flight(); }); } };
+window.addEventListener("scroll", queueFlight, { passive: true });
+window.addEventListener("resize", queueFlight);
+// keyboard users: bring a focused link's project to its resting place
+projects.forEach((p) => p.addEventListener("focusin", (e) => {
+  if (!isCalm() && e.target.matches(":focus-visible")) window.scrollTo({ top: p.offsetTop + p.offsetParent.offsetTop + p.offsetHeight * 0.15 });
+}));
+flight();
+
+// ---------------------------------------------------------------------------
+// Tilt: windows lean toward the pointer
+// ---------------------------------------------------------------------------
+if (finePointer) {
+  document.querySelectorAll(".tilt").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      if (isCalm()) return;
+      const b = el.getBoundingClientRect();
+      const px = clamp((e.clientX - b.left) / b.width, 0, 1), py = clamp((e.clientY - b.top) / b.height, 0, 1);
+      el.style.setProperty("--ry", ((px - 0.5) * 12).toFixed(2) + "deg");
+      el.style.setProperty("--rx", ((0.5 - py) * 9).toFixed(2) + "deg");
+      el.style.setProperty("--lx", (px * 100).toFixed(1) + "%");
+      el.style.setProperty("--ly", (py * 100).toFixed(1) + "%");
+    });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+  });
+  document.querySelectorAll(".magnetic").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      if (isCalm()) return;
+      const b = el.getBoundingClientRect();
+      el.style.translate = ((e.clientX - b.left - b.width / 2) * 0.22).toFixed(1) + "px " + ((e.clientY - b.top - b.height / 2) * 0.35).toFixed(1) + "px";
+    });
+    el.addEventListener("pointerleave", () => { el.style.translate = "0px 0px"; });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Skills ring: turns by itself, and you can drag it
+// ---------------------------------------------------------------------------
+const orbit = document.getElementById("orbit");
+if (orbit) {
+  let angle = 0, spin = 0, drag = null, seen = false;
+  const box = orbit.parentElement;
+  box.addEventListener("pointerdown", (e) => { drag = e.clientX; box.setPointerCapture(e.pointerId); });
+  box.addEventListener("pointermove", (e) => { if (drag === null) return; spin = (e.clientX - drag) * 0.25; angle += spin; drag = e.clientX; orbit.style.setProperty("--turn", angle + "deg"); });
+  box.addEventListener("pointerup", () => { drag = null; });
+  box.addEventListener("pointercancel", () => { drag = null; });
+  const turn = () => {
+    if (!seen) return;
+    if (drag === null && !isCalm()) { angle += 0.12 + spin; spin *= 0.94; orbit.style.setProperty("--turn", angle.toFixed(2) + "deg"); }
+    requestAnimationFrame(turn);
+  };
+  new IntersectionObserver((en) => { const was = seen; seen = en[0].isIntersecting; if (seen && !was) turn(); }).observe(box);
+}
+
+// ---------------------------------------------------------------------------
+// Today, in the Ethiopian calendar
+// ---------------------------------------------------------------------------
+try {
+  const fmt = new Intl.DateTimeFormat("en-US-u-ca-ethiopic", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Addis_Ababa" });
+  if (fmt.resolvedOptions().calendar === "ethiopic") {
+    const part = Object.fromEntries(fmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
+    document.getElementById("era-date").textContent = part.month + " " + part.day + ", " + part.year;
+    document.getElementById("era").hidden = false;
+  }
+} catch (e) { /* no Ethiopian calendar in this browser: leave the line out */ }
 
 // ---------------------------------------------------------------------------
 // Bots: a made-up chat that plays a sample round of each game
