@@ -152,6 +152,7 @@
             <p>A streetwear store. The catalog, prices and cart load from a Flask API, and an admin page lets the owner edit products without touching code.</p>
             <ul class="chips" aria-label="Built with"><li>Flask</li><li>MongoDB Atlas</li><li>JavaScript</li></ul>
             <a class="btn" href="Tomy/tomy-fashion.html">Open Tomi Fashion</a>
+            <button type="button" class="demo-btn" data-demo="Videos/tomy" data-title="Tomi Fashion" data-caps="[[0, &quot;A streetwear store for Addis Ababa&quot;], [3, &quot;Shop by category&quot;], [8.5, &quot;Two store locations and the brand&#x27;s story&quot;]]">See it in motion</button>
           </div>
           </div>
         </article>
@@ -188,6 +189,7 @@
             <p>A restaurant site with the full menu, a map for each of seven branches across Ethiopia, and a home page where the plate builds itself as you scroll.</p>
             <ul class="chips" aria-label="Built with"><li>JavaScript</li></ul>
             <a class="btn" href="pages/amrogn/amrogn.html">Open Amrogn Chicken</a>
+            <button type="button" class="demo-btn" data-demo="Videos/amrogn" data-title="Amrogn Chicken" data-caps="[[0, &quot;Menu and branch finder up front&quot;], [3, &quot;The plate builds itself as you scroll&quot;], [10, &quot;Menu highlights with prices&quot;]]">See it in motion</button>
           </div>
           </div>
         </article>
@@ -206,6 +208,7 @@
             <p>A storefront for Apple devices and accessories, with a page for every product and an AI shopping assistant that answers customer questions.</p>
             <ul class="chips" aria-label="Built with"><li>JavaScript</li><li>Flask</li></ul>
             <a class="btn" href="IStore/istore.html">Open Apple Store by Sophi</a>
+            <button type="button" class="demo-btn" data-demo="Videos/istore" data-title="Apple Store by Sophi" data-caps="[[0, &quot;An Apple shop on Bole Road&quot;], [3, &quot;Devices with prices&quot;], [9, &quot;Customer reviews, and Ask Sophi for questions&quot;]]">See it in motion</button>
           </div>
           </div>
         </article>
@@ -372,6 +375,12 @@
     <p>2027</p>
   </div>
 </footer>
+
+<dialog class="demo" id="demo" aria-labelledby="demo-title">
+  <div class="demo-head"><h2 id="demo-title"></h2><button type="button" id="demo-close">Close</button></div>
+  <div class="demo-phone"><video id="demo-video" muted playsinline loop controls preload="none"></video></div>
+  <p class="demo-cap" id="demo-cap" aria-live="polite"></p>
+</dialog>
 
 <script src="script.js"></script>
 <script type="module" src="scene.js"></script>

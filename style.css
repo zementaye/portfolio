@@ -852,3 +852,21 @@ h1, h2, h3, .contact-ask { font-family: var(--display); letter-spacing: -0.02em;
 .calm .flight .project-media .window { transform: none; }
 .calm *, .calm *::before { animation: none !important; transition: none !important; }
 .calm html { scroll-behavior: auto; }
+
+/* ---------- The demo pop-up ---------- */
+.demo-btn { font: 600 var(--step-small) var(--font); color: var(--ink); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 999px; padding: 12px 20px; margin: 22px 0 0 10px; cursor: pointer; text-shadow: none; vertical-align: middle; }
+.demo-btn::before { content: ""; display: inline-block; margin-right: 9px; border-left: 9px solid currentColor; border-block: 6px solid transparent; }
+.demo-btn:hover { border-color: var(--magenta); }
+.flight .project-text .btn { vertical-align: middle; }
+.demo { margin: auto; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); padding: 16px; border: 1px solid var(--line); border-radius: 28px; background: var(--panel-solid); color: var(--ink); text-align: center; }
+.demo::backdrop { background: rgba(0, 0, 0, 0.78); }
+.demo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; text-align: left; }
+.demo-head h2 { font-size: 1.05rem; }
+.demo-head button { font: inherit; font-size: var(--step-small); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.demo-phone { width: min(100%, calc((100dvh - 190px) * 390 / 760)); margin: 0 auto; padding: 7px; border-radius: 36px; background: #000; border: 1.5px solid rgba(255, 255, 255, 0.3); }
+.demo-phone video { display: block; width: 100%; aspect-ratio: 390 / 760; border-radius: 30px; background: #000; }
+.demo-cap { min-height: 3em; margin-top: 10px; font-size: var(--step-small); font-weight: 600; }
+.demo[open] { animation: demo-in 0.35s var(--ease); }
+.calm .demo[open] { animation: none; }
+@keyframes demo-in { from { opacity: 0; translate: 0 30px; scale: 0.94; } }
+@media (max-width: 900px) { .demo-btn { margin: 12px 0 0 6px; padding: 10px 16px; } }

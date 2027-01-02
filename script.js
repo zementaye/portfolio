@@ -364,3 +364,31 @@ updateTime();
 setInterval(updateTime, 30000);
 
 measure();
+
+// ---------------------------------------------------------------------------
+// "See it in motion": a short clip of the project in a pop-up phone
+// ---------------------------------------------------------------------------
+const demo = document.getElementById("demo");
+if (demo && demo.showModal) {
+  const video = document.getElementById("demo-video");
+  const cap = document.getElementById("demo-cap");
+  let caps = [];
+  document.querySelectorAll(".demo-btn").forEach((b) => b.addEventListener("click", () => {
+    caps = JSON.parse(b.dataset.caps);
+    document.getElementById("demo-title").textContent = b.dataset.title;
+    cap.textContent = caps[0][1];
+    video.poster = b.dataset.demo + ".jpg";
+    video.src = b.dataset.demo + ".mp4";
+    demo.showModal();
+    video.play().catch(() => {});
+  }));
+  video.addEventListener("timeupdate", () => {
+    const now = caps.filter((c) => c[0] <= video.currentTime).pop();
+    if (now && cap.textContent !== now[1]) cap.textContent = now[1];
+  });
+  document.getElementById("demo-close").addEventListener("click", () => demo.close());
+  demo.addEventListener("click", (e) => { if (e.target === demo) demo.close(); });
+  demo.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); });
+} else {
+  document.querySelectorAll(".demo-btn").forEach((b) => { b.hidden = true; });
+}
