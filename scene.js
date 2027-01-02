@@ -49,7 +49,6 @@ function fromDrawing(draw, size = 10, depth = 0.7) {
 }
 
 const poly = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
-const word = (text, px) => (g, S) => { g.font = `800 ${px}px "Zemen Ethiopic", sans-serif`; g.fillText(text, S / 2, S / 2); };
 
 // Africa as [longitude, latitude]; the beacon marks Addis Ababa
 const AFRICA = [[-6,36],[10,37],[11,33],[20,31],[25,32],[33,31],[35,24],[39,16],[43,12],[51,12],[48,5],[41,-2],[39,-7],[40,-15],[35,-20],[33,-26],[27,-34],[18,-35],[15,-27],[12,-17],[14,-11],[9,-2],[9,4],[3,6],[-8,4],[-13,8],[-17,15],[-16,21],[-10,29]];
@@ -77,7 +76,8 @@ const onSphere = (r) => {
 };
 
 const SHAPES = {
-  zemen: () => fromDrawing(word("ዘመን", 178), small ? 9 : 15, 0.9),
+  // loose stars behind the opening; they gather into the first project's shape
+  stars: () => fill(() => [rand(17), rand(11), rand(6)]),
   africa,
   // A globe of latitude and longitude lines with one shipping route thrown over it
   globe: () => fill((i) => {
@@ -147,7 +147,7 @@ const SHAPES = {
 
 async function start() {
   await Promise.race([
-    document.fonts.load('800 100px "Zemen Ethiopic"', "ዘመንሀለሰ"),
+    document.fonts.load('800 100px "Zemen Ethiopic"', "ሀለመሰ"),
     new Promise((r) => setTimeout(r, 2500)),
   ]);
 
@@ -155,8 +155,11 @@ async function start() {
   const cache = {};
   const stops = blocks.map((el) => {
     const name = el.dataset.shape;
-    cache[name] = cache[name] || new THREE.BufferAttribute((SHAPES[name] || SHAPES.zemen)(), 3);
-    const colors = (el.dataset.colors || "#ffb21c,#ff4a2e").split(",");
+    cache[name] = cache[name] || new THREE.BufferAttribute((SHAPES[name] || SHAPES.stars)(), 3);
+    const style = getComputedStyle(document.documentElement);
+    const theme = [style.getPropertyValue("--magenta").trim(), style.getPropertyValue("--violet").trim()];
+    const named = el.dataset.colors || "theme";
+    const colors = named === "theme" ? theme : named.split(",");
     return { el, pos: cache[name], a: new THREE.Color(colors[0]), b: new THREE.Color(colors[1]), at: 0 };
   });
 
@@ -166,7 +169,7 @@ async function start() {
 
   const uniforms = {
     uTime: { value: 0 }, uMix: { value: 0 }, uIntro: { value: 0 }, uWarp: { value: 0 },
-    uPointer: { value: new THREE.Vector3(99, 99, 0) }, uBlast: { value: 9 }, uBlastAt: { value: new THREE.Vector3() },
+    uPointer: { value: new THREE.Vector3(99, 99, 0) },
     uSize: { value: 1 }, uAlpha: { value: 1 },
     uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() },
   };
@@ -183,8 +186,8 @@ async function start() {
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
       attribute vec3 target; attribute vec4 seed;
-      uniform float uTime, uMix, uIntro, uWarp, uBlast, uSize;
-      uniform vec3 uPointer, uBlastAt;
+      uniform float uTime, uMix, uIntro, uWarp, uSize;
+      uniform vec3 uPointer;
       varying float vTone; varying float vGlow;
       void main() {
         float t = clamp(uMix * 1.5 - seed.x * 0.5, 0.0, 1.0);
@@ -203,9 +206,6 @@ async function start() {
         float push = smoothstep(2.2, 0.0, length(d));
         w.xy += normalize(d + 0.0001) * push * 1.3;
         w.z += push * 1.6;
-        vec3 bd = w.xyz - uBlastAt;
-        float ring = exp(-pow((length(bd.xy) - uBlast * 14.0) * 0.9, 2.0)) * max(0.0, 1.0 - uBlast);
-        w.xyz += normalize(bd + 0.0001) * ring * 2.5;
         w.z += uWarp * (seed.w - 0.3) * 9.0;
         // one point in nine drifts free, as stars
         if (seed.x > 0.89) {
@@ -215,9 +215,9 @@ async function start() {
         }
         vec4 mv = viewMatrix * w;
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = uSize * (0.5 + seed.z * seed.z * 1.9 + ring * 3.0) * (16.0 / -mv.z);
+        gl_PointSize = uSize * (0.5 + seed.z * seed.z * 1.9) * (16.0 / -mv.z);
         vTone = clamp(0.5 + w.x * 0.09 + w.y * 0.06 + (seed.y - 0.5) * 0.5, 0.0, 1.0);
-        vGlow = push + ring + step(0.985, seed.w);
+        vGlow = push + step(0.985, seed.w);
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uA, uB; uniform float uAlpha;
@@ -237,7 +237,7 @@ async function start() {
 
   let W = 0, H = 0, halfH = 0, halfW = 0, pair = 0;
   function resize() {
-    W = window.innerWidth; H = window.innerHeight;
+    W = canvas.clientWidth; H = canvas.clientHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
@@ -268,17 +268,17 @@ async function start() {
 
   const pointer = new THREE.Vector2(0, 0);
   let hasPointer = false;
-  window.addEventListener("pointermove", (e) => { pointer.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); hasPointer = e.pointerType === "mouse"; }, { passive: true });
-  window.addEventListener("pointerdown", (e) => {
-    if (calm() || e.target.closest("a,button")) return;
-    uniforms.uBlastAt.value.set((e.clientX / W * 2 - 1) * halfW, (1 - e.clientY / H * 2) * halfH, 0);
-    uniforms.uBlast.value = 0;
-  });
+  // only a mouse nudges the particles; touching and scrolling leave them alone
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    pointer.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2);
+    hasPointer = true;
+  }, { passive: true });
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
   resize();
 
-  let shown = progress(), lastY = window.scrollY, last = performance.now(), time = 0, intro = 0, drawnCalm = "";
+  let shown = progress(), lastY = window.scrollY, last = performance.now(), time = 0, intro = 1, drawnCalm = "";
   function place(i) {
     // where the shape of block i sits: beside the words, never on top of them
     const el = stops[i].el, wide = camera.aspect > 1.05;
@@ -314,11 +314,10 @@ async function start() {
     const warp = still ? 0 : clamp(speed / 9000, 0, 1);
     uniforms.uWarp.value += (warp - uniforms.uWarp.value) * Math.min(1, dt * 5);
     time += still ? 0 : dt;
-    intro = still ? 1 : Math.min(1, intro + dt / 2.6);
+    intro = 1;
     uniforms.uTime.value = time;
     uniforms.uIntro.value = intro;
     uniforms.uMix.value = t;
-    uniforms.uBlast.value = Math.min(9, uniforms.uBlast.value + dt * 0.9);
     uniforms.uA.value.copy(stops[i].a).lerp(stops[i + 1].a, t);
     uniforms.uB.value.copy(stops[i].b).lerp(stops[i + 1].b, t);
 
